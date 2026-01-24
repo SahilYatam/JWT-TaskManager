@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
 
-from schemas.user_schema import CreateUser, UserLogin
+from schemas.auth_schema import CreateUser, UserLogin
 from models.user_model import User
 from core.security import hash_password, verify_password
 
