@@ -13,9 +13,13 @@ class UserLogin (BaseModel):
     password: str
 
 class UserResponse (BaseModel):
-    id: UUID
+    id: str
     name: str
     email: EmailStr
 
     class Config:
         from_attributes = True
+
+class AuthResponse(BaseModel):
+    message: str
+    user: UserResponse

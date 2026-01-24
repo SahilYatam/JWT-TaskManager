@@ -2,19 +2,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
 
-from schemas.user_schema import CreateUser, UserResponse, UserLogin
+from schemas.user_schema import CreateUser, UserLogin
 from models.user_model import User
 from core.security import hash_password, verify_password
-
 
 # =====================
 # Domain Exceptions
 # =====================
 
 class UserAlreadyExistsError(Exception):
-    pass
-
-class UserNotFoundError(Exception):
     pass
 
 class InvalidCredentialsError(Exception):
@@ -53,10 +49,7 @@ async def login_user(db: AsyncSession, data: UserLogin) -> User:
     result = await db.execute(stmt)
     user = result.scalar_one_or_none()
 
-    if not user:
-        raise UserNotFoundError("User does not exist")
-
-    if not verify_password(data.password, user.hashed_password):
+    if not user or not verify_password(data.password, user.hashed_password):
         raise InvalidCredentialsError("Invalid email or password")
 
     return user

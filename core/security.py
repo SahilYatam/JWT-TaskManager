@@ -39,7 +39,15 @@ def create_access_token(
         "type": "access",
     }
 
-    return jwt.encode(payload, settings.ACCESS_TOKEN, algorithm=settings.ALGORITHM)
+    return jwt.encode(payload, settings.ACCESS_TOKEN_KEY, algorithm=settings.ALGORITHM)
+
+def decode_token(token: str) -> dict:
+    return jwt.decode(
+        token,
+        settings.ACCESS_TOKEN_KEY,
+        algorithms=[settings.ALGORITHM]
+    )
+
 
 # -------------------------
 # Refresh token (OPAQUE)
@@ -52,17 +60,6 @@ def generate_refresh_token() -> str:
 def hash_refresh_token(refresh_token: str) -> str:
     # Hash refresh token before storing in DB
     return hashlib.sha256(refresh_token.encode()).hexdigest()
-
-
-def decoded_token(token: str) -> dict:
-    return jwt.decode(
-        token,
-        settings.SECRET_KEY,
-        algorithms=[settings.ALGORITHM]
-    )
-
-
-
 
 
 

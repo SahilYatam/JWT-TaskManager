@@ -25,6 +25,15 @@ class User(Base):
         onupdate=lambda: datetime.now(timezone.utc)
     )
 
-    todos = relationship("Todo", back_populates="user", cascade="all,delete-orphan")
+    todos = relationship(
+        "Todo",
+        back_populates="user",
+        cascade="all,delete-orphan"
+    )
 
-    sessions = relationship("UserSession", back_populates="user", cascade="all,delete-orphan")
+    sessions = relationship(
+        "UserSession",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
