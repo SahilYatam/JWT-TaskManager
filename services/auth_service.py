@@ -49,6 +49,8 @@ async def login_user(db: AsyncSession, data: UserLogin) -> User:
     result = await db.execute(stmt)
     user = result.scalar_one_or_none()
 
+    print("LOGIN DATA:", data.email, data.password)
+
     if not user or not verify_password(data.password, user.hashed_password):
         raise InvalidCredentialsError("Invalid email or password")
 

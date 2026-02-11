@@ -99,10 +99,7 @@ async def get_user_todos(
     )
 
     result = await db.execute(stmt)
-
-    todos = result.scalars().all()
-
-    return todos
+    return result.scalars().all()
 
 
 async def delete_todo(

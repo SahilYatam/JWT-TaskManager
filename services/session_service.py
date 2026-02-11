@@ -1,14 +1,14 @@
 from datetime import datetime, timedelta, timezone
 from  uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import select
 
 from models.session_model import UserSession
 
 from core.security import (
     generate_refresh_token,
     hash_refresh_token,
-    create_access_token
+    create_secret_token
 )
 
 from core.config import settings
@@ -31,9 +31,9 @@ async def create_session (db: AsyncSession, user_id: UUID):
     await db.commit()
     await db.refresh(session)
 
-    access_token = create_access_token(user_id)
+    secret_token = create_secret_token(user_id)
 
-    return access_token, refresh_token
+    return secret_token, refresh_token
 
 
 
