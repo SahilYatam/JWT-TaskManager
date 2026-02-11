@@ -8,8 +8,19 @@ from services.auth_service import create_user, login_user
 
 from services.session_service import create_session, refresh_session, delete_session
 from core.cookies import set_auth_cookies, clear_auth_cookies
+from core.dependencies import get_current_user
+from models.user_model import User
 
-router = APIRouter(prefix="/auth", tags=["Auth"])
+router = APIRouter(prefix="/api/v1/auth", tags=["Auth"])
+
+
+@router.get("/me", response_model=AuthResponse)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return {
+        "message": "User fetched successfully",
+        "user": current_user
+    }
+
 
 @router.post("/signup", response_model=AuthResponse)
 async def signup(
@@ -37,9 +48,9 @@ async def login(
 ):
     user = await login_user(db, data)
 
-    access_token, refresh_token = await create_session(db, user.id)
+    secret_token, refresh_token = await create_session(db, user.id)
 
-    set_auth_cookies(response, access_token, refresh_token)
+    set_auth_cookies(response, secret_token, refresh_token)
 
     return {
         "message": "Login successful",
@@ -47,7 +58,7 @@ async def login(
     }
 
 
-@router.post("/refresh-accessToken")
+@router.post("/refresh-Token")
 async def refresh(
     response: Response,
     refresh_token: str | None = Cookie(default=None),
