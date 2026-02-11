@@ -1,5 +1,3 @@
-from typing import AsyncGenerator
-
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     AsyncEngine,
@@ -26,7 +24,10 @@ engine: AsyncEngine = create_async_engine(
     settings.DATABASE_URL,
     echo=settings.DEBUG,
     future=True,
-    pool_pre_ping=True,   # Prevent stale DB connections
+    pool_pre_ping=True,
+    pool_size=10,
+    pool_timeout=20,
+    connect_args={"timeout": 10},
 )
 
 # =====================
@@ -44,7 +45,7 @@ AsyncSessionLocal = async_sessionmaker(
 # Dependency: DB session per request
 # =====================
 
-async def get_db() -> AsyncGenerator[AsyncSession, None]:
+async def get_db() -> AsyncSession:
     async with AsyncSessionLocal() as session:
         try:
             yield session
