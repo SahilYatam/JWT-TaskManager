@@ -5,20 +5,20 @@ from jose import JWTError
 from uuid import UUID
 
 from db.database import get_db
-from core.security import decode_token
+from core.security import decoded_token
 from models.user_model import User
 
 async def get_current_user(
-        access_token: str | None = Cookie(default=None),
-        db: AsyncSession = Depends(get_db)
+    secret_token: str | None = Cookie(default=None),
+    db: AsyncSession = Depends(get_db),
 ) -> User:
-    if not access_token:
+    if not secret_token:
         raise HTTPException(status_code=401, detail="Not authenticated")
 
     try:
-        payload = decode_token(access_token)
-        user_id: str = payload.get("sub")
-        token_type: str = payload.get("type")
+        payload = decoded_token(secret_token)
+        user_id: str | None = payload.get("sub")
+        token_type: str | None = payload.get("type")
 
         if token_type != "access" or not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")

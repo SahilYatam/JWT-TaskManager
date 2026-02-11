@@ -1,4 +1,4 @@
-from passlib.hash import bcrypt
+from passlib.context import CryptContext
 from typing import Optional
 from datetime import datetime, timedelta, timezone
 from jose import jwt
@@ -12,25 +12,27 @@ from core.config import settings
 # Password utilities
 # -------------------------
 
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
 def hash_password (password: str) -> str:
-    return bcrypt.hash(password)
+    return pwd_context.hash(password)
 
 def verify_password (plain_pwd: str, hashed_pwd: str) -> bool:
-    return bcrypt.verify(plain_pwd, hashed_pwd)
+    return pwd_context.verify(plain_pwd, hashed_pwd)
 
 
 # -------------------------
-# Access token (JWT)
+# Secret token (JWT)
 # -------------------------
 
-def create_access_token(
+def create_secret_token(
         user_id: UUID,
         expires_delta: Optional[timedelta] = None
 ) -> str:
     expire = datetime.now(timezone.utc) + (
         expires_delta
         if expires_delta
-        else timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        else timedelta(minutes=settings.SECRET_KEY_EXPIRE_MINUTES)
     )
 
     payload = {
@@ -39,12 +41,12 @@ def create_access_token(
         "type": "access",
     }
 
-    return jwt.encode(payload, settings.ACCESS_TOKEN_KEY, algorithm=settings.ALGORITHM)
+    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
-def decode_token(token: str) -> dict:
+def decoded_token(token: str) -> dict:
     return jwt.decode(
         token,
-        settings.ACCESS_TOKEN_KEY,
+        settings.SECRET_KEY,
         algorithms=[settings.ALGORITHM]
     )
 
