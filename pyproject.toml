@@ -9,6 +9,9 @@ dependencies = [
     "fastapi>=0.124.2",
     "passlib>=1.7.4",
     "pydantic[email]>=2.12.5",
+    "pydantic-settings",
     "python-jose>=3.5.0",
     "sqlalchemy>=2.0.45",
+    "uvicorn[standard]",
+    "python-dotenv"
 ]

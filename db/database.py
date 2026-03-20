@@ -51,3 +51,5 @@ async def get_db() -> AsyncSession:
             yield session
         finally:
             await session.close()
+
+print("DB URL:", settings.DATABASE_URL)

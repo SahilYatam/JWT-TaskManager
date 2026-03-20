@@ -58,7 +58,7 @@ async def login(
     }
 
 
-@router.post("/refresh-Token")
+@router.post("/refresh-token")
 async def refresh(
     response: Response,
     refresh_token: str | None = Cookie(default=None),

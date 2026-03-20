@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import settings
 from db.database import Base, engine
-
+import asyncio
 
 def create_app() -> FastAPI:
     app = FastAPI(
@@ -15,14 +15,14 @@ def create_app() -> FastAPI:
     # -------------------------
     # CORS
     # -------------------------
+    print("CORS:", settings.allowed_origins_list)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173"],
+        allow_origins=settings.allowed_origins_list,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
-
     return app
 
 
@@ -64,8 +64,22 @@ app.include_router(todo_router)
 # Startup / Shutdown Events
 # -------------------------
 
+async def wait_for_db(engine, retries=10, delay=2):
+    for i in range(retries):
+        try:
+            async with engine.begin() as conn:
+                print("✅ DB connected")
+                return
+        except Exception as e:
+            print(f"⏳ Waiting for DB... attempt {i+1}")
+            await asyncio.sleep(delay)
+
+    raise Exception("❌ Could not connect to DB after retries")
+
 @app.on_event("startup")
 async def on_startup():
+    await wait_for_db(engine)
+
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
