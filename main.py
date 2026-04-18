@@ -59,6 +59,12 @@ from routes.todo_routes import router as todo_router
 app.include_router(auth_router)
 app.include_router(todo_router)
 
+# Health check
+
+@app.get("/health")
+def health_check():
+    return {"Status:", "OK"}
+
 
 # -------------------------
 # Startup / Shutdown Events
